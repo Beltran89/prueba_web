@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Caminar juntos 👣</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- PANTALLA DE CARGA -->
+<!-- LOADER INICIAL -->
+<div id="loader">
+  <div class="loader-content">
+    <div class="spinner"></div>
+    <p>🎄 Preparando la Navidad…</p>
+  </div>
+
+  <!-- Papá Noel SOLO en la carga -->
+  <div id="santa-container"></div>
+</div>
+<!-- HUELLAS -->
+<div id="footsteps"></div>
+<div id="snow-container"></div>
+<audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- FASE 1 · QUIZ -->
+<div id="popup-quiz" class="popup hidden">
+  <h2>¿Cómo va la vida?</h2>
+  <button data-ok="false">bien</button>
+  <button data-ok="false">genial</button>
+  <button data-ok="true">como dios</button>
+  <p id="quiz-msg"></p>
+</div>
+
+<!-- FASE 2 · MEMORY -->
+<div id="popup-memory" class="popup popup-half hidden">
+  <h2>Encuentra la pareja</h2>
+  <div class="memory-grid">
+    <div class="card" data-img="img1.jpg"></div>
+    <div class="card" data-img="img2.jpg"></div>
+    <div class="card" data-img="img1.jpg"></div>
+    <div class="card" data-img="img2.jpg"></div>
+  </div>
+</div>
+
+<!-- FASE 3 · PUZLE -->
+<div id="popup-puzzle" class="popup popup-half hidden">
+  <h2>Completa el recuerdo</h2>
+  <!-- <h2>Arrastra y completa el puzzle</h2> -->
+  <div class="puzzle-grid">
+    <div class="slot" data-pos="1"></div>
+    <div class="slot" data-pos="2"></div>
+    <div class="slot" data-pos="3"></div>
+    <div class="slot" data-pos="4"></div>
+  </div>
+
+  <div class="pieces">
+    <div class="piece" data-pos="3" style="background-position:0% 100%"></div>
+    <div class="piece" data-pos="1" style="background-position:0% 0%"></div>
+    <div class="piece" data-pos="4" style="background-position:100% 100%"></div>
+    <div class="piece" data-pos="2" style="background-position:100% 0%"></div>
+  </div>
+</div>
+
+<!-- POPUP ÉXITO PUZLE -->
+<div id="popup-success" class="popup hidden">
+  <h2>Perfecto ❤️</h2>
+</div>
+
+<!-- FINAL -->
+<div id="popup-final" class="popup hidden">
+  <h2>Porque cada paso que des, quiero que sea junto a mí 💕</h2>
+
+  <div class="popup-content">
+   <p>Sé que te gustaron mucho las zapatillas de la camarera. No he podido encontrarlas, pero me encantaría que eligieras las que más te gusten,
+  <strong>para que cada paso que des sea tan bonito como tú ❤️ </strong></p>
+  </div>
+
+  <button onclick="window.location.href='https://www.skechers.es'">Continuar</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
