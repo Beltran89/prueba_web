@@ -155,110 +155,118 @@ function startMemory(){
 
 // /* FASE 3 · PUZLE */
 function startPuzzle(){
-    walking=false;
-    const puzzle=document.getElementById("popup-puzzle");
+    
+
+    // 🛑 parar huellas
+    walking = false;
+
+    const puzzle = document.getElementById("popup-puzzle");
     puzzle.classList.remove("hidden");
-/* =========================
-   PUZLE CON ARRASTRE
-========================= */
-let draggingPiece = null;
-let startX = 0;
-let startY = 0;
-let offsetX = 0;
-let offsetY = 0;
-let correct = 0;
 
-document.querySelectorAll("#popup-puzzle .piece").forEach(piece => {
+    let correct = 0;
+    let dragging = null;
+    let startX = 0;
+    let startY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
 
-  piece.addEventListener("pointerdown", e => {
-    draggingPiece = piece;
-    piece.classList.add("dragging");
+    const pieces = puzzle.querySelectorAll(".piece");
+    const slots = puzzle.querySelectorAll(".slot");
 
-    const rect = piece.getBoundingClientRect();
-    startX = rect.left;
-    startY = rect.top;
+    pieces.forEach(piece => {
 
-    offsetX = e.clientX - rect.left;
-    offsetY = e.clientY - rect.top;
+        piece.addEventListener("pointerdown", e => {
+            dragging = piece;
+            piece.classList.add("dragging");
 
-    piece.setPointerCapture(e.pointerId);
-  });
+            const rect = piece.getBoundingClientRect();
+            startX = rect.left;
+            startY = rect.top;
 
-  piece.addEventListener("pointermove", e => {
-    if (!draggingPiece) return;
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
 
-    draggingPiece.style.position = "fixed";
-    draggingPiece.style.left = e.clientX - offsetX + "px";
-    draggingPiece.style.top = e.clientY - offsetY + "px";
-  });
+            piece.setPointerCapture(e.pointerId);
+        });
 
-  piece.addEventListener("pointerup", e => {
-    if (!draggingPiece) return;
+        piece.addEventListener("pointermove", e => {
+            if (!dragging) return;
 
-    draggingPiece.releasePointerCapture(e.pointerId);
-    draggingPiece.classList.remove("dragging");
+            dragging.style.position = "fixed";
+            dragging.style.left = e.clientX - offsetX + "px";
+            dragging.style.top = e.clientY - offsetY + "px";
+        });
 
-    let placed = false;
-    const pieceRect = draggingPiece.getBoundingClientRect();
+        piece.addEventListener("pointerup", e => {
+            if (!dragging) return;
 
-    document.querySelectorAll("#popup-puzzle .slot").forEach(slot => {
-      const slotRect = slot.getBoundingClientRect();
+            dragging.releasePointerCapture(e.pointerId);
+            dragging.classList.remove("dragging");
 
-      const near =
-        Math.abs(pieceRect.left - slotRect.left) < 40 &&
-        Math.abs(pieceRect.top - slotRect.top) < 40;
+            const pieceRect = dragging.getBoundingClientRect();
+            let placed = false;
 
-      if (
-        near &&
-        draggingPiece.dataset.pos === slot.dataset.pos &&
-        !slot.classList.contains("filled")
-      ) {
-        draggingPiece.style.transition = "all 0.25s ease";
-        draggingPiece.style.left = slotRect.left + "px";
-        draggingPiece.style.top = slotRect.top + "px";
+            slots.forEach(slot => {
+                if (slot.classList.contains("filled")) return;
 
-        setTimeout(() => {
-          slot.appendChild(draggingPiece);
-          draggingPiece.style.position = "";
-          draggingPiece.style.left = "";
-          draggingPiece.style.top = "";
-          draggingPiece.style.transition = "";
+                const slotRect = slot.getBoundingClientRect();
 
-          slot.classList.add("filled");
-          correct++;
+                const near =
+                    Math.abs(pieceRect.left - slotRect.left) < 50 &&
+                    Math.abs(pieceRect.top - slotRect.top) < 50;
 
-          if (correct === 4) {
-            setTimeout(() => {
-              document.getElementById("popup-success").classList.remove("hidden");
+                if (near && dragging.dataset.pos === slot.dataset.pos) {
+                    const pieceToPlace = dragging;
 
-              setTimeout(() => {
-                document.getElementById("popup-success").classList.add("hidden");
-                document.getElementById("popup-puzzle").classList.add("hidden");
-                document.getElementById("popup-final").classList.remove("hidden");
-              }, 1500);
+                    pieceToPlace.style.transition = "all 0.25s ease";
+                    pieceToPlace.style.left = slotRect.left + "px";
+                    pieceToPlace.style.top = slotRect.top + "px";
 
-            }, 2000);
-          }
-        }, 250);
+                    setTimeout(() => {
+                        slot.appendChild(pieceToPlace);
+                        pieceToPlace.style.position = "";
+                        pieceToPlace.style.left = "";
+                        pieceToPlace.style.top = "";
+                        pieceToPlace.style.transition = "";
 
-        placed = true;
-      }
+                        slot.classList.add("filled");
+                        correct++;
+
+                        if (correct === pieces.length) {
+                            setTimeout(() => {
+                                document.getElementById("popup-success").classList.remove("hidden");
+
+                                setTimeout(() => {
+                                    document.getElementById("popup-success").classList.add("hidden");
+                                    puzzle.classList.add("hidden");
+                                    document.getElementById("popup-final").classList.remove("hidden");
+                                }, 1500);
+
+                            }, 2000);
+                        }
+                    }, 250);
+
+                    placed = true;
+                }
+            });
+
+            if (!placed) {
+                const pieceToReset = dragging;
+
+                pieceToReset.style.transition = "all 0.25s ease";
+                pieceToReset.style.left = startX + "px";
+                pieceToReset.style.top = startY + "px";
+
+                setTimeout(() => {
+                    pieceToReset.style.position = "";
+                    pieceToReset.style.left = "";
+                    pieceToReset.style.top = "";
+                    pieceToReset.style.transition = "";
+                }, 250);
+            }
+
+            dragging = null;
+        });
     });
 
-    if (!placed) {
-      draggingPiece.style.transition = "all 0.25s ease";
-      draggingPiece.style.left = startX + "px";
-      draggingPiece.style.top = startY + "px";
-
-      setTimeout(() => {
-        draggingPiece.style.position = "";
-        draggingPiece.style.left = "";
-        draggingPiece.style.top = "";
-        draggingPiece.style.transition = "";
-      }, 250);
-    }
-
-    draggingPiece = null;
-  });
-});
 }
