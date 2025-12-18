@@ -155,7 +155,7 @@ function startMemory(){
 
 // /* FASE 3 · PUZLE */
 function startPuzzle(){
-    
+    console.log("startPuzzle ejecutada");
 
     // 🛑 parar huellas
     walking = false;
