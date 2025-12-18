@@ -161,102 +161,104 @@ function startPuzzle(){
 /* =========================
    PUZLE CON ARRASTRE
 ========================= */
-
 let draggingPiece = null;
+let startX = 0;
+let startY = 0;
 let offsetX = 0;
 let offsetY = 0;
 let correct = 0;
 
+document.querySelectorAll("#popup-puzzle .piece").forEach(piece => {
 
-document.querySelectorAll(".piece").forEach(piece => {
+  piece.addEventListener("pointerdown", e => {
+    draggingPiece = piece;
+    piece.classList.add("dragging");
 
-    const startDrag = (e) => {
-        draggingPiece = piece;
-        piece.classList.add("dragging");
+    const rect = piece.getBoundingClientRect();
+    startX = rect.left;
+    startY = rect.top;
 
-        const rect = piece.getBoundingClientRect();
-        const point = e.touches ? e.touches[0] : e;
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
 
-        offsetX = point.clientX - rect.left;
-        offsetY = point.clientY - rect.top;
+    piece.setPointerCapture(e.pointerId);
+  });
 
-        piece.dataset.startX = rect.left;
-        piece.dataset.startY = rect.top;
-    };
+  piece.addEventListener("pointermove", e => {
+    if (!draggingPiece) return;
 
-    const moveDrag = (e) => {
-        if (!draggingPiece) return;
-        const point = e.touches ? e.touches[0] : e;
+    draggingPiece.style.position = "fixed";
+    draggingPiece.style.left = e.clientX - offsetX + "px";
+    draggingPiece.style.top = e.clientY - offsetY + "px";
+  });
 
-        draggingPiece.style.position = "fixed";
-        draggingPiece.style.left = point.clientX - offsetX + "px";
-        draggingPiece.style.top = point.clientY - offsetY + "px";
-    };
+  piece.addEventListener("pointerup", e => {
+    if (!draggingPiece) return;
 
-    const endDrag = (e) => {
-        if (!draggingPiece) return;
+    draggingPiece.releasePointerCapture(e.pointerId);
+    draggingPiece.classList.remove("dragging");
 
-        draggingPiece.classList.remove("dragging");
+    let placed = false;
+    const pieceRect = draggingPiece.getBoundingClientRect();
 
-        let placed = false;
-        const piecePos = draggingPiece.getBoundingClientRect();
+    document.querySelectorAll("#popup-puzzle .slot").forEach(slot => {
+      const slotRect = slot.getBoundingClientRect();
 
-        document.querySelectorAll(".slot").forEach(slot => {
-            const slotPos = slot.getBoundingClientRect();
+      const near =
+        Math.abs(pieceRect.left - slotRect.left) < 40 &&
+        Math.abs(pieceRect.top - slotRect.top) < 40;
 
-            const overlap =
-                piecePos.left < slotPos.right &&
-                piecePos.right > slotPos.left &&
-                piecePos.top < slotPos.bottom &&
-                piecePos.bottom > slotPos.top;
+      if (
+        near &&
+        draggingPiece.dataset.pos === slot.dataset.pos &&
+        !slot.classList.contains("filled")
+      ) {
+        draggingPiece.style.transition = "all 0.25s ease";
+        draggingPiece.style.left = slotRect.left + "px";
+        draggingPiece.style.top = slotRect.top + "px";
 
-            if (overlap && draggingPiece.dataset.pos === slot.dataset.pos && !slot.classList.contains("filled")) {
-                slot.appendChild(draggingPiece);
-                draggingPiece.style.position = "static";
-                slot.classList.add("filled");
-                correct++;
-                placed = true;
-            }
-        });
+        setTimeout(() => {
+          slot.appendChild(draggingPiece);
+          draggingPiece.style.position = "";
+          draggingPiece.style.left = "";
+          draggingPiece.style.top = "";
+          draggingPiece.style.transition = "";
 
-        if (!placed) {
-    const pieceToReset = draggingPiece; // 🔑 guardamos referencia
+          slot.classList.add("filled");
+          correct++;
 
-    pieceToReset.style.position = "fixed";
-    pieceToReset.style.left = pieceToReset.dataset.startX + "px";
-    pieceToReset.style.top = pieceToReset.dataset.startY + "px";
-
-    setTimeout(() => {
-        pieceToReset.style.position = "";
-        pieceToReset.style.left = "";
-        pieceToReset.style.top = "";
-    }, 200);
-}
-
-draggingPiece = null;
-
-        // ✅ puzzle completo
-        if (correct === 4) {
+          if (correct === 4) {
             setTimeout(() => {
-                document.getElementById("popup-success").classList.remove("hidden");
+              document.getElementById("popup-success").classList.remove("hidden");
 
-                setTimeout(() => {
-                    document.getElementById("popup-success").classList.add("hidden");
-                    document.getElementById("popup-puzzle").classList.add("hidden");
-                    document.getElementById("popup-final").classList.remove("hidden");
-                }, 1500);
+              setTimeout(() => {
+                document.getElementById("popup-success").classList.add("hidden");
+                document.getElementById("popup-puzzle").classList.add("hidden");
+                document.getElementById("popup-final").classList.remove("hidden");
+              }, 1500);
 
-            }, 2000); // ⏱️ muestra puzzle completo 2s
-        }
-    };
+            }, 2000);
+          }
+        }, 250);
 
-    // Eventos táctiles + ratón
-    piece.addEventListener("mousedown", startDrag);
-    piece.addEventListener("mousemove", moveDrag);
-    piece.addEventListener("mouseup", endDrag);
+        placed = true;
+      }
+    });
 
-    piece.addEventListener("touchstart", startDrag);
-    piece.addEventListener("touchmove", moveDrag);
-    piece.addEventListener("touchend", endDrag);
+    if (!placed) {
+      draggingPiece.style.transition = "all 0.25s ease";
+      draggingPiece.style.left = startX + "px";
+      draggingPiece.style.top = startY + "px";
+
+      setTimeout(() => {
+        draggingPiece.style.position = "";
+        draggingPiece.style.left = "";
+        draggingPiece.style.top = "";
+        draggingPiece.style.transition = "";
+      }, 250);
+    }
+
+    draggingPiece = null;
+  });
 });
 }
